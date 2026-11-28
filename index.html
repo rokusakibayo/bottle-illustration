@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dff4fb">
+<title>BOTTLE ILLUSTRATION</title>
+<style>
+  :root{
+    --ink:#23475b; --muted:#6d8795; --blue:#7bc7e5; --blue-deep:#3198c5;
+    --sky:#eaf8fc; --cream:#fffdf6; --sand:#f7e8c8; --orange:#ffad68;
+    --orange-deep:#ed874c; --line:#d9edf3; --shadow:0 14px 38px rgba(49,119,148,.13);
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{min-height:100%;background:var(--sky)}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:ui-rounded,"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;background:linear-gradient(180deg,#dff4fb 0%,#f4fbf8 48%,#fff8e9 100%);}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #56b4dc;outline-offset:3px}
+  .app{max-width:1040px;margin:0 auto;min-height:100vh;padding:18px 18px 42px;position:relative;overflow:hidden}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:3px;color:var(--ink);text-align:left}
+  .brand-mark{width:42px;height:42px;display:grid;place-items:center;background:#fff;border:1px solid #d9edf4;border-radius:15px;box-shadow:0 5px 14px #6eacc31c}
+  .brand-mark svg{width:30px;height:30px}
+  .brand-name{font-weight:900;letter-spacing:.075em;font-size:15px;line-height:1.1}
+  .brand-sub{font-size:10px;letter-spacing:.12em;color:#7896a4;margin-top:4px}
+  .top-actions{display:flex;gap:7px}
+  .small-btn{border:1px solid #d7eaf0;background:#ffffffbd;color:#527589;border-radius:999px;padding:9px 12px;font-size:12px;font-weight:800}
+  .screen{display:none;position:relative;z-index:1;animation:rise .35s ease both}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .hero{position:relative;min-height:460px;border:1px solid #d7edf3;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#c8eff8 0%,#e7f8f8 56%,#fff2d5 100%);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:38px 22px 86px}
+  .sun{position:absolute;right:13%;top:42px;width:70px;height:70px;border-radius:50%;background:#ffe9a9;box-shadow:0 0 0 14px #ffedbd55,0 0 38px #fff0ba}
+  .cloud{position:absolute;width:105px;height:30px;background:#ffffffa8;border-radius:40px;filter:blur(.2px)}
+  .cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .cloud:before{width:42px;height:42px;left:16px;top:-18px}.cloud:after{width:52px;height:52px;right:13px;top:-25px}
+  .cloud.c1{left:8%;top:80px}.cloud.c2{right:9%;top:170px;transform:scale(.7)}
+  .hero-title{position:relative;margin:5px 0 0;font-size:clamp(24px,5vw,43px);line-height:1.15;letter-spacing:.06em;font-weight:950;color:#286581;text-shadow:0 2px white}
+  .hero-sub{position:relative;margin:12px 0 0;color:#527e90;font-size:14px;letter-spacing:.09em;font-weight:700}
+  .hero-bottle{position:relative;width:min(180px,44vw);height:176px;margin:8px auto 3px;animation:float 4.8s ease-in-out infinite;filter:drop-shadow(0 12px 10px #4e9ab633)}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  .home-buttons{display:flex;gap:14px;width:min(420px,100%);position:relative;z-index:3;margin-top:8px}
+  .big-btn{flex:1;min-height:62px;border:0;border-radius:20px;padding:13px 14px;box-shadow:0 7px 0 rgba(45,93,113,.10),0 12px 20px #407d961c;font-weight:900;font-size:18px;letter-spacing:.04em;transition:transform .15s,filter .15s}
+  .big-btn:active,.primary:active{transform:translateY(3px);filter:brightness(.98)}
+  .big-btn.flow{background:linear-gradient(180deg,#ffc18c,#ffa96a);color:#784522}
+  .big-btn.pick{background:linear-gradient(180deg,#9edcf0,#78c8e6);color:#185c7c}
+  .big-btn span{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:3px;letter-spacing:.02em}
+  .sea-line{position:absolute;z-index:0;bottom:0;left:0;width:100%;height:62px;pointer-events:none}
+  .home-note{font-size:12px;color:#71909b;margin:18px auto 0;max-width:460px;line-height:1.8;text-align:center}
+  .home-bottom{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+  .ghost-btn{border:1px solid #d3e8ef;background:#ffffffa8;color:#55798b;padding:10px 14px;border-radius:999px;font-size:12px;font-weight:800}
+  .panel{background:#ffffffdc;border:1px solid #d9edf2;border-radius:28px;padding:clamp(17px,3vw,28px);box-shadow:var(--shadow)}
+  .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .page-head h2{margin:0;font-size:22px;color:#286581}
+  .page-head p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+  .back-btn{border:1px solid #d6e9ef;background:#f7fcfd;color:#547a8e;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+  .section-label{font-size:12px;color:#7894a0;font-weight:900;letter-spacing:.08em;margin:18px 0 9px}
+  .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .choice-card{border:1px solid #d8ebf0;background:linear-gradient(160deg,#fff,#f2fbfd);border-radius:22px;padding:20px 14px;min-height:158px;text-align:center;color:var(--ink);box-shadow:0 6px 16px #5291a311;transition:.15s}
+  .choice-card:hover{transform:translateY(-2px);border-color:#9bd5e7}
+  .choice-icon{font-size:40px;display:block;margin-bottom:9px}.choice-title{font-weight:900;font-size:16px}.choice-desc{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .hint{background:#f0f9fb;border:1px dashed #c9e5ed;border-radius:16px;padding:12px 14px;font-size:12px;line-height:1.7;color:#658493;margin-top:16px}
+  .editor-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:20px;align-items:start}
+  .canvas-wrap{background:#f1f8f8;border:1px solid #dcebed;border-radius:21px;padding:12px}
+  canvas{width:100%;height:auto;aspect-ratio:1/1;display:block;background:white;border-radius:13px;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 0 1px #e6edf0}
+  .canvas-caption{display:flex;justify-content:space-between;gap:8px;color:#7c96a0;font-size:10px;margin:8px 3px 0}
+  .tools{display:grid;gap:13px}
+  .tool-card{background:#f8fcfc;border:1px solid #e0eef1;border-radius:17px;padding:13px}
+  .tool-title{font-size:12px;font-weight:900;color:#54798b;margin-bottom:9px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .swatch{width:27px;height:27px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c8dfe7;padding:0}
+  .swatch.selected{box-shadow:0 0 0 2px #398eb3}
+  input[type=color]{width:34px;height:32px;border:0;background:none;padding:0;vertical-align:middle}
+  input[type=range]{width:100%;accent-color:#55afd0}
+  .tool-buttons{display:flex;gap:7px;flex-wrap:wrap}
+  .tool-btn{border:1px solid #d8e9ed;background:white;color:#54798b;border-radius:11px;padding:8px 10px;font-size:11px;font-weight:800}
+  .tool-btn.on{background:#e3f5fa;border-color:#8bcbe0;color:#2c7d9d}
+  .primary,.secondary,.danger{border:0;border-radius:15px;padding:13px 17px;font-weight:900;transition:.15s}
+  .primary{background:linear-gradient(180deg,#8fd5eb,#65b9d8);color:#164d68;box-shadow:0 5px 0 #419cbd42}
+  .secondary{background:#f0f7f9;color:#587b8b;border:1px solid #d9e9ed}
+  .danger{background:#fff0e8;color:#b86b4d;border:1px solid #f4d4c3}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .actions>*{flex:1}
+  textarea.text-response{width:100%;min-height:145px;resize:vertical;border:1px solid #d6e8ed;border-radius:17px;background:#fbfefe;padding:15px;color:var(--ink);line-height:1.7;font-size:15px}
+  .received-card{border:1px solid #dcecf0;background:linear-gradient(160deg,#f8fdff,#fffdf8);border-radius:22px;padding:17px;margin-bottom:18px}
+  .received-label{font-size:10px;font-weight:900;letter-spacing:.1em;color:#85a1ad;margin-bottom:10px}
+  .received-text{font-size:17px;font-weight:750;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+  .received-image{width:100%;max-height:370px;object-fit:contain;border-radius:13px;background:white;display:block}
+  .list{display:grid;gap:12px}
+  .list-card{border:1px solid #dfedf0;border-radius:18px;background:#fff;padding:14px;display:flex;gap:13px;align-items:flex-start}
+  .list-body{min-width:0;flex:1}.list-title{font-size:13px;font-weight:900;color:#426c80}.list-desc{font-size:12px;color:#718b98;line-height:1.6;margin-top:5px;overflow-wrap:anywhere;white-space:pre-wrap}
+  .list-thumb{width:78px;height:78px;object-fit:cover;border-radius:12px;background:#f4fafb;flex:none}
+  .empty{padding:32px 14px;text-align:center;color:#7994a0;font-size:13px;line-height:1.8}
+  .chain-item{display:flex;gap:13px;align-items:flex-start;padding:13px;border:1px solid #deedf0;border-radius:17px;background:#fff}
+  .chain-dot{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#e1f4f9;color:#397f9b;font-weight:900;flex:none}
+  .chain-content{flex:1;min-width:0}.chain-content img{width:min(100%,260px);max-height:210px;object-fit:contain;background:#f8fbfb;border-radius:10px;display:block;margin-top:8px}
+  .chain-content p{margin:5px 0 0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  .tiny{font-size:10px;color:#8ba0a9;margin-top:6px}
+  .footer{text-align:center;color:#91a8b0;font-size:10px;margin:25px 0 0;letter-spacing:.04em}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#315f73;color:#fff;border-radius:999px;padding:11px 17px;font-size:12px;font-weight:800;box-shadow:0 8px 25px #173f522e;z-index:20;transition:.25s;max-width:calc(100% - 28px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal-backdrop{position:fixed;inset:0;background:#1f435477;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+  .modal-backdrop.show{display:flex}.modal{width:min(420px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 20px 60px #173f5240}.modal h3{margin:0 0 9px;color:#315f73}.modal p{font-size:13px;color:#6d8795;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.modal-actions{display:flex;gap:9px;margin-top:17px}.modal-actions>*{flex:1}
+  .tutorial-card{max-width:650px;margin:0 auto;text-align:center;background:#fff;border:1px solid #d9edf2;border-radius:28px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow)}
+  .tutorial-visual{width:100%;height:170px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#e5f8fc,#fff3d9);font-size:76px;margin:12px 0 20px}
+  .tutorial-card h2{margin:8px 0;color:#286581;font-size:24px}.tutorial-card p{color:#668493;line-height:1.9;font-size:14px;min-height:54px}
+  .tutorial-dots{display:flex;justify-content:center;gap:7px;margin:20px 0}.tutorial-dot{width:8px;height:8px;border-radius:50%;background:#d7eaf0}.tutorial-dot.active{width:23px;border-radius:9px;background:#69bdd9}
+  .tutorial-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}.tutorial-actions>*{min-width:105px}
+  .reservation-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7e8;border:1px solid #f0dfbd;border-radius:15px;padding:11px 14px;margin:0 0 15px;color:#805f35;font-size:12px;font-weight:800}
+  .reservation-time{font-variant-numeric:tabular-nums;font-size:19px;color:#b87538;letter-spacing:.04em}
+  @media(max-width:700px){.app{padding:13px 12px 30px}.hero{min-height:440px;padding:34px 18px 82px}.sun{right:7%;width:54px;height:54px}.editor-layout{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tools .tool-card:last-child{grid-column:1/-1}.top-actions .small-btn{padding:8px 9px}.brand-name{font-size:13px}}
+  @media(max-width:390px){.home-buttons{gap:9px}.big-btn{font-size:16px;min-height:58px}.tools{grid-template-columns:1fr}.tools .tool-card:last-child{grid-column:auto}.top-actions .small-btn{font-size:10px}.hero{min-height:420px;padding-bottom:80px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="brand" onclick="go('home')" aria-label="ホームへ">
+      <span class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M19 5h10v6l3 4v24c0 2.2-1.8 4-4 4H20c-2.2 0-4-1.8-4-4V15l3-4V5Z" fill="#bde8f2" stroke="#4e9bb6" stroke-width="2"/><path d="M19 5h10M18 17h12" stroke="#4e9bb6" stroke-width="2" stroke-linecap="round"/><path d="M19 27c4-4 7 4 12 0v9H19v-9Z" fill="#fff8df" stroke="#dbbd79" stroke-width="1.3"/><path d="M22 30h6" stroke="#c49f5d" stroke-width="1.5" stroke-linecap="round"/><path d="M35 9c3 2 3 5 0 7M10 19c-2 2-2 4 0 6" stroke="#75c7df" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span><span class="brand-name">BOTTLE ILLUSTRATION</span><span class="brand-sub">DRAW · SEND · PICK</span></span>
+    </button>
+    <div class="top-actions">
+      <button class="small-btn" onclick="go('history')">📚 履歴</button>
+      <button class="small-btn" onclick="go('tracking')">🧭 追跡</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+        <h1 class="hero-title">BOTTLE<br>ILLUSTRATION</h1>
+        <p class="hero-sub">誰かの絵が、誰かの言葉になる。</p>
+        <svg class="hero-bottle" viewBox="0 0 220 210" role="img" aria-label="海を漂うメッセージボトル">
+          <defs>
+            <linearGradient id="heroGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".48" stop-color="#a8e4ef" stop-opacity=".62"/><stop offset="1" stop-color="#55b3d0" stop-opacity=".78"/></linearGradient>
+            <linearGradient id="heroPaper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffbea"/><stop offset="1" stop-color="#f1dca8"/></linearGradient>
+          </defs>
+          <g transform="rotate(-7 110 108)">
+            <path d="M91 35V54L75 73Q69 80 69 91V163Q69 184 90 184H130Q151 184 151 163V91Q151 80 145 73L129 54V35Z" fill="url(#heroGlass)" stroke="#579db5" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M91 35H129M78 78H142" fill="none" stroke="#579db5" stroke-width="4" stroke-linecap="round"/>
+            <path d="M80 105Q110 95 140 105V160Q140 170 130 170H90Q80 170 80 160Z" fill="url(#heroPaper)" stroke="#d4b77b" stroke-width="2"/>
+            <path d="M93 121H127M93 134H121M93 147H125" stroke="#c8a66a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <path d="M82 88Q76 123 82 159" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".72"/>
+            <path d="M139 91Q145 121 139 155" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+            <rect x="88" y="17" width="44" height="20" rx="5" fill="#c88f5a" stroke="#9f6c45" stroke-width="3"/>
+            <path d="M97 20V34M107 20V34M117 20V34M127 20V34" stroke="#e6bd8c" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <path d="M20 181q17-12 34 0m112-1q17-12 34 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+          <circle cx="43" cy="48" r="5" fill="#fff" opacity=".8"/><circle cx="174" cy="43" r="3" fill="#fff"/><circle cx="185" cy="75" r="5" fill="#fff" opacity=".7"/>
+        </svg>
+        <div class="home-buttons">
+          <button class="big-btn flow" onclick="openCreateMenu()">✏️ 流す<span>絵や言葉を海へ</span></button>
+          <button class="big-btn pick" onclick="openPickMenu()">🫙 拾う<span>誰かのボトルを探す</span></button>
+        </div>
+        <div id="resumeArea" style="display:none;margin:14px auto 0;max-width:520px;gap:8px;flex-wrap:wrap;justify-content:center"></div>
+        <svg class="sea-line" viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 Q100 4 200 38T400 38T600 38T800 38T1000 38V130H0Z" fill="#7dc9df" opacity=".63"/><path d="M0 66 Q120 28 240 66T480 66T720 66T960 66T1200 66V130H0Z" fill="#55b4d0" opacity=".4"/><path d="M0 86 Q130 57 260 86T520 86T780 86T1040 86V130H0Z" fill="#329fc5" opacity=".25"/></svg>
+      </div>
+      <p class="home-note">ボトルに絵や言葉を入れて、海へ流そう。<br>誰かが拾い、受け取ったものから新しい作品が生まれる。</p>
+      <div class="home-bottom"><button class="ghost-btn" onclick="go('history')">📚 自分の拾ったボトル</button><button class="ghost-btn" onclick="go('tracking')">🧭 自分が流したボトルの行方</button><button class="ghost-btn" onclick="showTutorial()">📖 使い方・マナー</button></div>
+    </section>
+
+    <section class="screen" id="screen-tutorial">
+      <div class="tutorial-card">
+        <div class="section-label" id="tutorialStepLabel">HOW TO PLAY · 1 / 6</div>
+        <div class="tutorial-visual" id="tutorialVisual">🫙</div>
+        <h2 id="tutorialTitle">海に、作品を流そう。</h2>
+        <p id="tutorialText">誰かが描いた絵や言葉が、知らない誰かに届く場所です。</p>
+        <div class="tutorial-dots" id="tutorialDots"></div>
+        <div class="tutorial-actions">
+          <button class="secondary" id="tutorialBack" onclick="tutorialBack()">戻る</button>
+          <button class="secondary" onclick="tutorialSkip()">スキップ</button>
+          <button class="primary" id="tutorialNext" onclick="tutorialNext()">次へ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-create-choose">
+      <div class="panel">
+        <div class="page-head"><div><h2>どんなボトルを流す？</h2><p>絵でも言葉でも、好きな方でスタートできるよ。</p></div><button class="back-btn" onclick="go('home')">← 戻る</button></div>
+        <div class="choice-grid">
+          <button class="choice-card" onclick="startCreate()"><span class="choice-icon">🎨</span><span class="choice-title">絵を流す</span><div class="choice-desc">キャンバスに絵を描いて<br>誰かの言葉にしてもらおう。</div></button>
+          <button class="choice-card" onclick="startCreateText()"><span class="choice-icon">📝</span><span class="choice-title">言葉を流す</span><div class="choice-desc">ひとことや短い情景を書いて<br>誰かの絵にしてもらおう。</div></button>
+        </div>
+        <div class="hint">🫧 最初に流したボトルは、あとから「🧭 追跡」でどんな絵や言葉に繋がっていったか見られるよ！</div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-choose">
+      <div class="panel">
+        <div class="page-head"><div><h2>どんなボトルを拾う？</h2><p>受け取ったものを、別の形にして次へつなごう。</p></div><button class="back-btn" onclick="go('home')">← 戻る</button></div>
+        <div class="choice-grid">
+          <button class="choice-card" id="pickImageBtn" onclick="pickBottle('image')"><span class="choice-icon">🖼️</span><span class="choice-title">絵を拾う</span><div class="choice-desc">誰かの描いた絵を見て<br>言葉にしてみよう。</div></button>
+          <button class="choice-card" id="pickTextBtn" onclick="pickBottle('text')"><span class="choice-icon">📝</span><span class="choice-title">文字を拾う</span><div class="choice-desc">誰かの言葉を読んで<br>絵にしてみよう。</div></button>
+        </div>
+        <div class="hint">🫧 オンラインの海からボトルを探してくるよ！拾ったボトルは30分間あなた専用に予約されるから、ゆっくりお返事を作ってね。</div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-create">
+      <div class="panel">
+        <div class="page-head"><div><h2>ボトルに絵を入れよう</h2><p>自由に描いて、海へ流してみよう。</p></div><button class="back-btn" onclick="confirmLeave()">← 戻る</button></div>
+        <div class="editor-layout">
+          <div class="canvas-wrap"><canvas id="canvas" width="900" height="900" aria-label="お絵描きキャンバス"></canvas><div class="canvas-caption"><span>指やマウスで描けるよ</span><span>正方形キャンバス</span></div></div>
+          <div class="tools">
+            <div class="tool-card"><div class="tool-title">🎨 色を選ぶ</div><div class="swatches" id="swatches"></div><div style="margin-top:9px;font-size:11px;color:#6d8795">自由な色 <input type="color" id="colorPicker" value="#315f73" aria-label="色を選択"></div></div>
+            <div class="tool-card"><div class="tool-title">🖌️ ペンの太さ</div><input type="range" id="sizeRange" min="3" max="65" value="15"><div style="display:flex;justify-content:space-between;font-size:10px;color:#8399a2"><span>細い</span><strong id="sizeValue">15 px</strong><span>太い</span></div></div>
+            <div class="tool-card"><div class="tool-title">道具</div><div class="tool-buttons"><button class="tool-btn on" id="penBtn" onclick="setTool('pen')">✏️ ペン</button><button class="tool-btn" id="eraserBtn" onclick="setTool('eraser')">🧽 消しゴム</button></div></div>
+            <div class="tool-card"><div class="tool-title">操作</div><div class="tool-buttons"><button class="tool-btn" onclick="undo()">↶ 戻す</button><button class="tool-btn" id="redoBtn" onclick="redo()">↷ やり直す</button><button class="tool-btn" onclick="clearCanvas()">全消し</button></div></div>
+          </div>
+        </div>
+        <div class="actions"><button class="secondary" onclick="confirmLeave()">やめる</button><button class="primary" id="sendFirstBtn" onclick="sendFirstBottle()">🫧 ボトルを流す</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-create-text">
+      <div class="panel">
+        <div class="page-head"><div><h2>ボトルに言葉を入れよう</h2><p>誰かが絵を描きたくなるような言葉を流してみよう。</p></div><button class="back-btn" onclick="confirmLeaveText()">← 戻る</button></div>
+        <div class="section-label">✍️ ボトルに入れる言葉（50文字まで）</div>
+        <textarea class="text-response" id="firstTextInput" maxlength="50" placeholder="例：夕方の海辺で、星の形をした明かりの灯台を見つけた。"></textarea>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:#7894a0">
+          <span>情景やひと言、短い物語など自由にどうぞ。</span>
+          <strong id="firstTextCount">0 / 50</strong>
+        </div>
+        <div class="actions">
+          <button class="secondary" onclick="confirmLeaveText()">やめる</button>
+          <button class="primary" id="sendFirstTextBtn" onclick="sendFirstTextBottle()">🫧 ボトルを流す</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-pick">
+      <div class="panel">
+        <div class="page-head"><div><h2 id="pickHeading">ボトルが届いたよ</h2><p id="pickSub">受け取ったものから、新しい作品を作ろう。</p></div><button class="back-btn" onclick="leavePick()">← 戻る</button></div>
+        <div class="reservation-bar"><span>このボトルの予約時間</span><strong class="reservation-time" id="reservationCountdown">30:00</strong><span>時間切れで海に戻るよ</span></div><div class="received-card"><div class="received-label" id="receivedLabel">BOTTLE CONTENT</div><div id="receivedContent"></div><div class="tiny" id="receivedMeta"></div></div>
+        <div id="responseArea"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-history">
+      <div class="panel">
+        <div class="page-head"><div><h2>拾ったボトルの履歴</h2><p>受け取ったものと、自分がつないだ作品。</p></div><button class="back-btn" onclick="go('home')">← 戻る</button></div>
+        <div id="historyList" class="list"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-tracking">
+      <div class="panel">
+        <div class="page-head"><div><h2>ボトルの行方</h2><p>自分が最初に流したボトルのリレーを見てみよう。</p></div><button class="back-btn" onclick="go('home')">← 戻る</button></div>
+        <div id="trackingList" class="list"></div>
+      </div>
+    </section>
+  </main>
+  <div class="footer">BOTTLE ILLUSTRATION · ONLINE · v5<br>みんなで絵と言葉をつなぐボトルメール</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h3 id="modalTitle">確認</h3><p id="modalText"></p><div class="modal-actions"><button class="secondary" id="modalCancel">やめる</button><button class="primary" id="modalConfirm">OK</button></div></div></div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ===== Firebase 直接通信設定（bottle-1feb3） =====
+  const PROJECT_ID = "bottle-1feb3";
+  const API_KEY = "AIzaSyA7Q-1vBD9NYrEeyrw9moKTeW8rB_G1VxU";
+  const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+  const $ = (id)=>document.getElementById(id);
+  const STORAGE_KEY='bottle_illustration_online_v1';
+  const PLAYER_ID_KEY='bottle_illustration_player_id_v1';
+  const CREATE_DRAFT_KEY='bottle_illustration_create_draft_v1';
+  const CREATE_TEXT_DRAFT_KEY='bottle_illustration_create_text_draft_v1';
+  const PICK_DRAFT_KEY='bottle_illustration_pick_drafts_v1';
+  const ACTIVE_PICK_KEY='bottle_illustration_active_pick_v1';
+  const TUTORIAL_SEEN_KEY='bottle_illustration_tutorial_seen_v1';
+  const RESERVATION_MS=30*60*1000;
+
+  let localState;
+  let playerId;
+  let currentPick=null;
+  let reservationInterval=null;
+  let replyDrafts={};
+  let tutorialIndex=0;
+  let canvas,ctx,drawing=false,lastPoint=null,tool='pen',color='#315f73',brushSize=15;
+  let undoStack=[],redoStack=[];
+  let modalAction=null,toastTimer=null;
+  let isBusy=false;
+  let samplesChecked=false;
+  const bottleCache=new Map();
+
+  // ===== Firestore REST 通信ヘルパー =====
+  function toFsVal(v){
+    if(v===null||v===undefined)return {nullValue:null};
+    if(typeof v==='boolean')return {booleanValue:v};
+    if(typeof v==='number')return {integerValue:String(Math.floor(v))};
+    return {stringValue:String(v)};
+  }
+  function toFsFields(obj){
+    const fields={};
+    for(const k of Object.keys(obj))fields[k]=toFsVal(obj[k]);
+    return fields;
+  }
+  function fromFsVal(v){
+    if(!v)return null;
+    if('stringValue' in v)return v.stringValue;
+    if('booleanValue' in v)return v.booleanValue;
+    if('integerValue' in v)return Number(v.integerValue);
+    if('doubleValue' in v)return Number(v.doubleValue);
+    return null;
+  }
+  function fromFsDoc(doc){
+    if(!doc||!doc.fields)return null;
+    const obj={id:doc.name.split('/').pop(),_updateTime:doc.updateTime||null};
+    for(const k of Object.keys(doc.fields))obj[k]=fromFsVal(doc.fields[k]);
+    return obj;
+  }
+
+  async function apiFetch(url, options={}, timeoutMs=8000){
+    const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    const timer=ctrl?setTimeout(()=>ctrl.abort(), timeoutMs):null;
+    try{
+      const res=await fetch(url, {...options, ...(ctrl?{signal:ctrl.signal}:{})});
+      const text=await res.text();
+      let json=null;
+      try{json=text?JSON.parse(text):null;}catch(e){}
+      if(!res.ok){
+        const msg=(json&&json.error&&json.error.message)||(json&&Array.isArray(json)&&json[0]?.error?.message)||('HTTP_'+res.status);
+        const err=new Error(msg);
+        err.status=res.status;
+        err.code=(json&&json.error&&json.error.status)||('HTTP_'+res.status);
+        throw err;
+      }
+      return json;
+    }catch(e){
+      if(e&&e.name==='AbortError')throw new Error('TIMEOUT');
+      throw e;
+    }finally{
+      if(timer)clearTimeout(timer);
+    }
+  }
+
+  async function fsGet(bid){
+    try{
+      const doc=await apiFetch(`${BASE_URL}/bottles/${encodeURIComponent(bid)}?key=${API_KEY}`);
+      return fromFsDoc(doc);
+    }catch(e){
+      if(e.status===404)return null;
+      throw e;
+    }
+  }
+
+  async function fsCreate(bid, obj){
+    const doc=await apiFetch(`${BASE_URL}/bottles?documentId=${encodeURIComponent(bid)}&key=${API_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:toFsFields(obj)})
+    });
+    return fromFsDoc(doc);
+  }
+
+  async function fsPatch(bid, patchObj, expectedUpdateTime=null){
+    const masks=Object.keys(patchObj).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');
+    let url=`${BASE_URL}/bottles/${encodeURIComponent(bid)}?${masks}&key=${API_KEY}`;
+    if(expectedUpdateTime)url+='&currentDocument.updateTime='+encodeURIComponent(expectedUpdateTime);
+    const doc=await apiFetch(url,{
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:toFsFields(patchObj)})
+    });
+    return fromFsDoc(doc);
+  }
+
+  async function fsQuery(fieldPath, value, limitCount=50){
+    const sq={from:[{collectionId:'bottles'}],limit:limitCount};
+    if(fieldPath){
+      sq.where={fieldFilter:{field:{fieldPath},op:'EQUAL',value:toFsVal(value)}};
+    }
+    const rows=await apiFetch(`${BASE_URL}:runQuery?key=${API_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:sq})
+    });
+    if(!Array.isArray(rows))return [];
+    return rows.filter(r=>r&&r.document).map(r=>fromFsDoc(r.document)).filter(Boolean);
+  }
+
+  function showNetError(actionLabel, err){
+    const code=(err&&(err.code||err.message))||'UNKNOWN';
+    let hint='通信がうまくいかなかったよ。もう一回試してみてね。';
+    if(code==='TIMEOUT') hint='8秒待ってもサーバーから返事がなかったよ。電波状況を確認してみてね。';
+    else if(err&&err.status===403) hint='Firebaseの「ルール」で止められてるみたい！';
+    else if(err&&err.status===404) hint='Firebaseのデータベース (default) が見つからないみたい！';
+    openModal(actionLabel+'できなかったよ', hint+'\n\n（詳細: '+code+'）', 'とじる', null, true);
+  }
+
+  function makeId(){return 'b-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+
+  function getOrCreatePlayerId(){
+    try{
+      let pid=localStorage.getItem(PLAYER_ID_KEY);
+      if(!pid){
+        pid=(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+        localStorage.setItem(PLAYER_ID_KEY,pid);
+      }
+      return pid;
+    }catch(e){
+      return 'p-temp-'+Math.random().toString(36).slice(2,10);
+    }
+  }
+  playerId=getOrCreatePlayerId();
+
+  function loadLocalState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(parsed&&Array.isArray(parsed.history)&&Array.isArray(parsed.trackedRoots))return parsed;
+      }
+    }catch(e){console.warn(e);}
+    return {history:[],trackedRoots:[]};
+  }
+  localState=loadLocalState();
+  try{replyDrafts=JSON.parse(localStorage.getItem(PICK_DRAFT_KEY)||'{}')||{};}catch(e){replyDrafts={};}
+
+  function saveLocal(){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(localState));}
+    catch(e){console.warn(e);}
+  }
+
+  function makeSeedImage(){
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#dff5ff"/><stop offset="1" stop-color="#fff1ce"/></linearGradient></defs><rect width="600" height="600" rx="28" fill="url(#s)"/><circle cx="430" cy="145" r="55" fill="#ffe3a0"/><path d="M0 360 Q120 320 240 360T480 360T720 360V600H0Z" fill="#78c8dc"/><path d="M0 430 Q130 390 260 430T520 430T780 430V600H0Z" fill="#3ea8c8"/><path d="M80 500 Q170 465 260 500T440 500T620 500" stroke="#e5faff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M120 230 Q170 150 220 230 Q270 310 320 230" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/><path d="M120 265 Q170 185 220 265 Q270 345 320 265" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/><g fill="#fff" opacity=".8"><circle cx="115" cy="125" r="9"/><circle cx="160" cy="95" r="6"/><circle cx="355" cy="190" r="7"/></g><text x="300" y="555" text-anchor="middle" font-family="sans-serif" font-size="25" fill="#276783" opacity=".8">a little sea</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+
+  async function ensureSampleBottles(){
+    if(samplesChecked)return;
+    try{
+      const existing=await fsQuery(null,null,1);
+      if(!existing.length){
+        const now=Date.now();
+        const samples=[
+          {id:'sample-image',type:'image',content:makeSeedImage(),parentId:null,rootId:'sample-image',authorId:'sample',createdAt:now-30000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false},
+          {id:'sample-text',type:'text',content:'夕方の海辺で、まだ誰も知らない小さな島を見つけた。\n島の灯台には、星の形をした明かりがひとつ。',parentId:null,rootId:'sample-text',authorId:'sample',createdAt:now-20000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false},
+          {id:'sample-text-2',type:'text',content:'雨がやんだあと、道に小さな水たまりができていた。\n空がそこに映っていて、もうひとつ空があるみたい。',parentId:null,rootId:'sample-text-2',authorId:'sample',createdAt:now-10000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false}
+        ];
+        for(const s of samples){
+          try{await fsCreate(s.id,s);}catch(e){}
+        }
+      }
+      samplesChecked=true;
+    }catch(e){
+      console.warn('サンプルチェック:',e);
+    }
+  }
+
+  async function getBottleById(bid){
+    if(!bid)return null;
+    if(bottleCache.has(bid))return bottleCache.get(bid);
+    const data=await fsGet(bid);
+    if(data)bottleCache.set(bid,data);
+    return data;
+  }
+
+  function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function isSafeImage(src){return typeof src==='string'&&(src.startsWith('data:image/jpeg;')||src.startsWith('data:image/png;')||src.startsWith('data:image/svg+xml;'));}
+
+  function go(name){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const screen=$('screen-'+name);
+    if(screen)screen.classList.add('active');
+    if(name==='history')renderHistory();
+    if(name==='tracking')renderTracking();
+    if(name==='home')renderResumeArea();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  window.go=go;
+
+  function toast(message){
+    const el=$('toast');
+    el.textContent=message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+  }
+  window.toast=toast;
+
+  function openModal(title,text,confirmLabel,action,hideCancel=false){
+    $('modalTitle').textContent=title;
+    $('modalText').textContent=text;
+    $('modalConfirm').textContent=confirmLabel||'OK';
+    $('modalCancel').style.display=hideCancel?'none':'';
+    $('modalBackdrop').classList.add('show');
+    modalAction=action;
+  }
+  function closeModal(){$('modalBackdrop').classList.remove('show');modalAction=null;}
+  $('modalCancel').addEventListener('click',closeModal);
+  $('modalConfirm').addEventListener('click',()=>{const action=modalAction;closeModal();if(action)action();});
+
+  function initCanvas(){
+    canvas=$('canvas');ctx=canvas.getContext('2d',{willReadFrequently:true});
+    resetCanvas(false);saveUndo();
+    canvas.addEventListener('pointerdown',startStroke);
+    canvas.addEventListener('pointermove',moveStroke);
+    canvas.addEventListener('pointerup',endStroke);
+    canvas.addEventListener('pointercancel',endStroke);
+    canvas.addEventListener('pointerleave',endStroke);
+    const palette=['#315f73','#202b35','#e66d68','#f0a34d','#f2d36b','#65b98e','#5aa9d2','#8b80c7','#df8db7','#ffffff'];
+    $('swatches').innerHTML=palette.map((c,i)=>`<button class="swatch ${i===0?'selected':''}" style="background:${c};${c==='#ffffff'?'border:1px solid #d7e2e5':''}" data-color="${c}" aria-label="色 ${c}"></button>`).join('');
+    $('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;color=b.dataset.color;$('colorPicker').value=color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x===b));setTool('pen');});
+    $('colorPicker').addEventListener('input',e=>{color=e.target.value;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));setTool('pen');});
+    $('sizeRange').addEventListener('input',e=>{brushSize=Number(e.target.value);$('sizeValue').textContent=brushSize+' px';});
+
+    const firstTextEl=$('firstTextInput');
+    firstTextEl.addEventListener('input',()=>{
+      $('firstTextCount').textContent=[...firstTextEl.value].length+' / 50';
+      try{localStorage.setItem(CREATE_TEXT_DRAFT_KEY,firstTextEl.value);}catch(e){}
+    });
+  }
+
+  function resetCanvas(remember=true){ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();if(remember)saveUndo();}
+  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*canvas.width,y:(e.clientY-r.top)/r.height*canvas.height};}
+  function startStroke(e){e.preventDefault();canvas.setPointerCapture?.(e.pointerId);drawing=true;lastPoint=point(e);ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=brushSize*(canvas.width/canvas.clientWidth);ctx.strokeStyle=tool==='eraser'?'#ffffff':color;ctx.globalCompositeOperation='source-over';ctx.lineTo(lastPoint.x+.01,lastPoint.y+.01);ctx.stroke();}
+  function moveStroke(e){if(!drawing)return;e.preventDefault();const p=point(e);ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(p.x,p.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=brushSize*(canvas.width/canvas.clientWidth);ctx.strokeStyle=tool==='eraser'?'#ffffff':color;ctx.globalCompositeOperation='source-over';ctx.stroke();lastPoint=p;}
+  function endStroke(){if(!drawing)return;drawing=false;lastPoint=null;saveUndo();saveCreateDraft();}
+  function snapshot(){try{return ctx.getImageData(0,0,canvas.width,canvas.height);}catch(e){return null;}}
+  function saveUndo(){const snap=snapshot();if(!snap)return;undoStack.push(snap);if(undoStack.length>35)undoStack.shift();redoStack=[];}
+  function undo(){if(undoStack.length<=1){toast('これ以上戻せないよ');return;}const current=undoStack.pop();redoStack.push(current);ctx.putImageData(undoStack[undoStack.length-1],0,0);saveCreateDraft();}
+  function redo(){if(!redoStack.length){toast('やり直す操作がないよ');return;}const snap=redoStack.pop();undoStack.push(snap);ctx.putImageData(snap,0,0);saveCreateDraft();}
+  function clearCanvas(){openModal('キャンバスをまっさらにする？','描いた内容をすべて消すよ。','全消しする',()=>{resetCanvas();undoStack=[snapshot()];redoStack=[];saveCreateDraft();toast('キャンバスを消したよ');});}
+  function setTool(next){tool=next;$('penBtn').classList.toggle('on',tool==='pen');$('eraserBtn').classList.toggle('on',tool==='eraser');}
+  window.undo=undo;window.redo=redo;window.clearCanvas=clearCanvas;window.setTool=setTool;
+
+  function exportDrawing(){
+    const out=document.createElement('canvas');out.width=500;out.height=500;
+    const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,500,500);
+    c.drawImage(canvas,0,0,500,500);
+    return out.toDataURL('image/jpeg',.78);
+  }
+  function saveCreateDraft(){try{localStorage.setItem(CREATE_DRAFT_KEY,canvas.toDataURL('image/png'));}catch(e){}}
+  function restoreCreateDraft(){
+    const data=localStorage.getItem(CREATE_DRAFT_KEY);if(!data)return false;
+    const img=new Image();
+    img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);undoStack=[snapshot()];redoStack=[];};
+    img.src=data;
+    return true;
+  }
+
+  function openCreateMenu(){go('create-choose');}
+  function startCreate(){
+    const hasDraft=!!localStorage.getItem(CREATE_DRAFT_KEY);
+    if(!hasDraft){resetCanvas(false);undoStack=[snapshot()];redoStack=[];}
+    else{restoreCreateDraft();}
+    setTool('pen');go('create');
+  }
+  function startCreateText(){
+    const draft=localStorage.getItem(CREATE_TEXT_DRAFT_KEY)||'';
+    const el=$('firstTextInput');
+    el.value=draft;
+    $('firstTextCount').textContent=[...draft].length+' / 50';
+    go('create-text');
+  }
+  function openPickMenu(){if(currentPick){resumePick();return;}go('choose');}
+  window.openCreateMenu=openCreateMenu;
+  window.startCreate=startCreate;
+  window.startCreateText=startCreateText;
+  window.openPickMenu=openPickMenu;
+
+  function renderResumeArea(){
+    const el=$('resumeArea');if(!el)return;
+    const hasCreate=!!localStorage.getItem(CREATE_DRAFT_KEY);
+    const hasCreateText=!!(localStorage.getItem(CREATE_TEXT_DRAFT_KEY)||'').trim();
+    const hasPick=!!currentPick;
+    el.innerHTML='';
+    el.style.display=(hasCreate||hasCreateText||hasPick)?'flex':'none';
+    if(hasCreate){const b=document.createElement('button');b.className='secondary';b.textContent='✏️ 描きかけの絵に戻る';b.onclick=startCreate;el.appendChild(b);}
+    if(hasCreateText){const b=document.createElement('button');b.className='secondary';b.textContent='📝 書きかけの言葉に戻る';b.onclick=startCreateText;el.appendChild(b);}
+    if(hasPick){const b=document.createElement('button');b.className='secondary';b.textContent='🫙 拾ったボトルに戻る';b.onclick=resumePick;el.appendChild(b);}
+  }
+
+  async function sendFirstBottle(){
+    if(isBusy)return;
+    isBusy=true;
+    const btn=$('sendFirstBtn');
+    const origText=btn?btn.textContent:'';
+    if(btn){btn.disabled=true;btn.textContent='流しています… 🫧';}
+    try{
+      const content=exportDrawing();
+      const bid=makeId();
+      const bottle={
+        id:bid,
+        type:'image',
+        content,
+        parentId:null,
+        rootId:bid,
+        authorId:playerId,
+        createdAt:Date.now(),
+        available:true,
+        reservedUntil:null,
+        reservedBy:null,
+        sample:false,
+        hidden:false
+      };
+      const saved=await fsCreate(bid,bottle);
+      bottleCache.set(bid,saved||bottle);
+      localState.trackedRoots.unshift(bid);
+      localStorage.removeItem(CREATE_DRAFT_KEY);
+      saveLocal();
+      toast('絵のボトルを海へ流したよ！');
+      go('home');
+    }catch(e){
+      console.error(e);
+      showNetError('ボトルを送信',e);
+    }finally{
+      isBusy=false;
+      if(btn){btn.disabled=false;btn.textContent=origText;}
+    }
+  }
+
+  async function sendFirstTextBottle(){
+    if(isBusy)return;
+    const input=$('firstTextInput');
+    const text=input.value.trim();
+    if(!text){toast('言葉を少し書いてみてね');return;}
+    if([...text].length>50){toast('言葉は50文字以内にしてね');return;}
+    if(findBlockedWord(text)){toast('その言葉は使えないよ。別の表現にしてみてね');return;}
+
+    isBusy=true;
+    const btn=$('sendFirstTextBtn');
+    const origText=btn?btn.textContent:'';
+    if(btn){btn.disabled=true;btn.textContent='流しています… 🫧';}
+    try{
+      const bid=makeId();
+      const bottle={
+        id:bid,
+        type:'text',
+        content:text,
+        parentId:null,
+        rootId:bid,
+        authorId:playerId,
+        createdAt:Date.now(),
+        available:true,
+        reservedUntil:null,
+        reservedBy:null,
+        sample:false,
+        hidden:false
+      };
+      const saved=await fsCreate(bid,bottle);
+      bottleCache.set(bid,saved||bottle);
+      localState.trackedRoots.unshift(bid);
+      localStorage.removeItem(CREATE_TEXT_DRAFT_KEY);
+      input.value='';
+      saveLocal();
+      toast('言葉のボトルを海へ流したよ！');
+      go('home');
+    }catch(e){
+      console.error(e);
+      showNetError('ボトルを送信',e);
+    }finally{
+      isBusy=false;
+      if(btn){btn.disabled=false;btn.textContent=origText;}
+    }
+  }
+  window.sendFirstBottle=sendFirstBottle;
+  window.sendFirstTextBottle=sendFirstTextBottle;
+
+  async function pickBottle(type){
+    if(currentPick){resumePick();return;}
+    if(isBusy)return;
+    isBusy=true;
+    const b1=$('pickImageBtn'),b2=$('pickTextBtn');
+    if(b1)b1.disabled=true;if(b2)b2.disabled=true;
+    toast('海からボトルを探しているよ… 🫧');
+    try{
+      await ensureSampleBottles();
+      const list=await fsQuery('type',type,50);
+      const now=Date.now();
+      const candidates=list.filter(d=>{
+        if(d.hidden)return false;
+        return d.available===true||(d.reservedUntil&&d.reservedUntil<=now);
+      });
+
+      if(!candidates.length){
+        toast('今はこの種類のボトルが見つからないよ。少し待つか自分で流してみてね！');
+        return;
+      }
+
+      const seenIds=new Set(localState.history.map(h=>h.sourceId));
+      candidates.sort((a,b)=>{
+        const aOwn=(a.authorId===playerId||seenIds.has(a.id))?1:0;
+        const bOwn=(b.authorId===playerId||seenIds.has(b.id))?1:0;
+        if(aOwn!==bOwn)return aOwn-bOwn;
+        return (a.createdAt||0)-(b.createdAt||0);
+      });
+
+      let picked=null;
+      for(const cand of candidates){
+        try{
+          const until=Date.now()+RESERVATION_MS;
+          const updated=await fsPatch(cand.id,{available:false,reservedUntil:until,reservedBy:playerId},cand._updateTime);
+          picked=updated||{...cand,available:false,reservedUntil:until,reservedBy:playerId};
+          break;
+        }catch(txErr){
+          console.warn('予約リトライ:',txErr);
+        }
+      }
+
+      if(!picked){
+        toast('タッチの差で他の誰かが拾ったみたい！もう一度試してみてね');
+        return;
+      }
+
+      currentPick=picked;
+      bottleCache.set(picked.id,picked);
+      localStorage.setItem(ACTIVE_PICK_KEY,picked.id);
+      renderPick();
+      go('pick');
+      startReservationClock();
+    }catch(e){
+      console.error(e);
+      showNetError('ボトルを拾うこと',e);
+    }finally{
+      isBusy=false;
+      if(b1)b1.disabled=false;if(b2)b2.disabled=false;
+    }
+  }
+  window.pickBottle=pickBottle;
+
+  function renderPick(){
+    if(!currentPick)return;
+    const b=currentPick;
+    $('pickHeading').textContent=b.type==='image'?'絵のボトルが届いたよ':'言葉のボトルが届いたよ';
+    $('pickSub').textContent=b.type==='image'?'この絵から感じたことを、言葉にしてみよう。':'この言葉から思い浮かんだものを、絵にしてみよう。';
+    $('receivedLabel').textContent=b.type==='image'?'A PICTURE FROM THE SEA':'A MESSAGE FROM THE SEA';
+    if(b.type==='image'){
+      $('receivedContent').innerHTML=isSafeImage(b.content)?`<img class="received-image" src="${b.content}" alt="拾ったボトルの絵">`:'<div class="received-text">（画像を表示できませんでした）</div>';
+    }else{
+      $('receivedContent').innerHTML=`<div class="received-text">${escapeHtml(b.content)}</div>`;
+    }
+    $('receivedMeta').textContent=b.sample?'海を漂っていたサンプルボトル':(b.authorId===playerId?'自分が流したボトル':'どこかの誰かが流したボトル');
+    updateReservationCountdown();
+
+    const area=$('responseArea');
+    if(b.type==='image'){
+      area.innerHTML=`<div class="section-label">✍️ この絵を言葉にしてみよう（30文字まで）</div><textarea class="text-response" id="textAnswer" maxlength="30" placeholder="絵を見て思ったことを書いてみよう…"></textarea><div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:#7894a0"><span>感じたことも想像したことも自由にどうぞ。</span><strong id="textCount">0 / 30</strong></div><div class="actions"><button class="secondary" onclick="cancelPick()">予約をキャンセル</button><button class="primary" id="sendReplyBtn" onclick="sendTextReply()">🫧 言葉を入れて流す</button></div>`;
+      const input=$('textAnswer');
+      input.value=replyDrafts[b.id]?.text||'';
+      $('textCount').textContent=[...input.value].length+' / 30';
+      input.addEventListener('input',()=>{
+        replyDrafts[b.id]={...(replyDrafts[b.id]||{}),text:input.value};
+        saveReplyDrafts();
+        $('textCount').textContent=[...input.value].length+' / 30';
+      });
+    }else{
+      area.innerHTML=`<div class="section-label">🎨 この言葉から絵を描いてみよう</div><div class="editor-layout"><div class="canvas-wrap"><canvas id="replyCanvas" width="900" height="900" aria-label="返信用お絵描きキャンバス"></canvas><div class="canvas-caption"><span>指やマウスで描けるよ</span><span>正方形キャンバス</span></div></div><div class="tools"><div class="tool-card"><div class="tool-title">🎨 色を選ぶ</div><div class="swatches" id="replySwatches"></div><div style="margin-top:9px;font-size:11px;color:#6d8795">自由な色 <input type="color" id="replyColorPicker" value="#315f73"></div></div><div class="tool-card"><div class="tool-title">🖌️ ペンの太さ</div><input type="range" id="replySizeRange" min="3" max="65" value="15"><div style="font-size:10px;color:#8399a2" id="replySizeValue">15 px</div></div><div class="tool-card"><div class="tool-title">道具</div><div class="tool-buttons"><button class="tool-btn on" id="replyPenBtn">✏️ ペン</button><button class="tool-btn" id="replyEraserBtn">🧽 消しゴム</button></div></div><div class="tool-card"><div class="tool-title">操作</div><div class="tool-buttons"><button class="tool-btn" id="replyUndo">↶ 戻す</button><button class="tool-btn" id="replyRedo">↷ やり直す</button><button class="tool-btn" id="replyClear">全消し</button></div></div></div></div><div class="actions"><button class="secondary" onclick="cancelPick()">予約をキャンセル</button><button class="primary" id="sendReplyBtn" onclick="sendImageReply()">🫧 絵を入れて流す</button></div>`;
+      initReplyCanvas();
+    }
+  }
+
+  function initReplyCanvas(){
+    const cv=$('replyCanvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    let t='pen',col='#315f73',sz=15,down=false,last=null,undos=[],redos=[];
+    const snap=()=>{try{return cx.getImageData(0,0,cv.width,cv.height)}catch(e){return null}};
+    const saveReplyCanvas=()=>{try{replyDrafts[currentPick.id]={...(replyDrafts[currentPick.id]||{}),image:cv.toDataURL('image/png')};saveReplyDrafts();}catch(e){}};
+    const remember=()=>{const s=snap();if(s){undos.push(s);if(undos.length>35)undos.shift();redos=[];}};
+    cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+    const savedImage=replyDrafts[currentPick.id]?.image;
+    if(savedImage){const img=new Image();img.onload=()=>{cx.drawImage(img,0,0,cv.width,cv.height);undos=[snap()];redos=[];};img.src=savedImage;}
+    remember();
+    const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cv.width,y:(e.clientY-r.top)/r.height*cv.height}};
+    cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);down=true;last=pos(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=sz*(cv.width/cv.clientWidth);cx.strokeStyle=t==='eraser'?'#fff':col;cx.lineTo(last.x+.01,last.y+.01);cx.stroke();});
+    cv.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const p=pos(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=sz*(cv.width/cv.clientWidth);cx.strokeStyle=t==='eraser'?'#fff':col;cx.stroke();last=p;});
+    const finish=()=>{if(down){down=false;last=null;remember();saveReplyCanvas();}};
+    cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',finish);cv.addEventListener('pointerleave',finish);
+    const p=['#315f73','#202b35','#e66d68','#f0a34d','#f2d36b','#65b98e','#5aa9d2','#8b80c7','#df8db7','#ffffff'];
+    $('replySwatches').innerHTML=p.map((c,i)=>`<button class="swatch ${i===0?'selected':''}" style="background:${c};${c==='#ffffff'?'border:1px solid #d7e2e5':''}" data-reply-color="${c}" aria-label="色 ${c}"></button>`).join('');
+    $('replySwatches').addEventListener('click',e=>{const b=e.target.closest('[data-reply-color]');if(!b)return;col=b.dataset.replyColor;$('replyColorPicker').value=col;document.querySelectorAll('#replySwatches .swatch').forEach(x=>x.classList.toggle('selected',x===b));setT('pen');});
+    $('replyColorPicker').addEventListener('input',e=>{col=e.target.value;setT('pen');document.querySelectorAll('#replySwatches .swatch').forEach(x=>x.classList.remove('selected'));});
+    $('replySizeRange').addEventListener('input',e=>{sz=Number(e.target.value);$('replySizeValue').textContent=sz+' px';});
+    function setT(v){t=v;$('replyPenBtn').classList.toggle('on',t==='pen');$('replyEraserBtn').classList.toggle('on',t==='eraser');}
+    $('replyPenBtn').onclick=()=>setT('pen');$('replyEraserBtn').onclick=()=>setT('eraser');
+    $('replyUndo').onclick=()=>{if(undos.length<=1){toast('これ以上戻せないよ');return;}redos.push(undos.pop());cx.putImageData(undos[undos.length-1],0,0);saveReplyCanvas();};
+    $('replyRedo').onclick=()=>{if(!redos.length){toast('やり直す操作がないよ');return;}const s=redos.pop();undos.push(s);cx.putImageData(s,0,0);saveReplyCanvas();};
+    $('replyClear').onclick=()=>openModal('キャンバスを全消しする？','描いた内容をすべて消すよ。','全消しする',()=>{
+      cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      undos=[snap()];redos=[];saveReplyCanvas();toast('キャンバスを消したよ');
+    });
+  }
+
+  function saveReplyDrafts(){try{localStorage.setItem(PICK_DRAFT_KEY,JSON.stringify(replyDrafts));}catch(e){}}
+
+  async function finishPick(outputType,content){
+    if(isBusy)return;
+    if(!currentPick||!currentPick.reservedUntil||Date.now()>=currentPick.reservedUntil){
+      await expireCurrentReservation();
+      toast('時間切れ！ボトルは海に戻ったよ');
+      go('choose');
+      return;
+    }
+    isBusy=true;
+    const btn=$('sendReplyBtn');
+    const origText=btn?btn.textContent:'';
+    if(btn){btn.disabled=true;btn.textContent='海へ流しています… 🫧';}
+    try{
+      const source=currentPick;
+      const newId=makeId();
+      const newBottle={
+        id:newId,
+        type:outputType,
+        content,
+        parentId:source.id,
+        rootId:source.rootId||source.id,
+        authorId:playerId,
+        createdAt:Date.now(),
+        available:true,
+        reservedUntil:null,
+        reservedBy:null,
+        sample:false,
+        hidden:false
+      };
+      const savedNew=await fsCreate(newId,newBottle);
+      try{await fsPatch(source.id,{available:false,reservedUntil:null});}catch(e){}
+
+      bottleCache.set(newId,savedNew||newBottle);
+      bottleCache.set(source.id,{...source,available:false,reservedUntil:null});
+      localState.history.unshift({id:'h-'+Date.now().toString(36),sourceId:source.id,outputId:newId,createdAt:Date.now(),deleted:false});
+      clearInterval(reservationInterval);reservationInterval=null;
+      delete replyDrafts[source.id];saveReplyDrafts();
+      currentPick=null;localStorage.removeItem(ACTIVE_PICK_KEY);
+      saveLocal();
+      toast('新しいボトルを海へ流したよ！');
+      go('home');
+    }catch(e){
+      console.error(e);
+      showNetError('お返事を送信',e);
+    }finally{
+      isBusy=false;
+      if(btn){btn.disabled=false;btn.textContent=origText;}
+    }
+  }
+
+  function updateReservationCountdown(){
+    if(!currentPick||!$('reservationCountdown'))return;
+    const left=Math.max(0,currentPick.reservedUntil-Date.now());
+    const mins=Math.floor(left/60000),secs=Math.floor((left%60000)/1000);
+    $('reservationCountdown').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+  }
+
+  async function releaseBottleOnServer(bid){
+    try{
+      await fsPatch(bid,{available:true,reservedUntil:null,reservedBy:null});
+    }catch(e){console.warn('予約解除エラー:',e);}
+  }
+
+  async function expireCurrentReservation(){
+    if(currentPick){
+      const bid=currentPick.id;
+      delete replyDrafts[bid];saveReplyDrafts();
+      await releaseBottleOnServer(bid);
+    }
+    clearInterval(reservationInterval);reservationInterval=null;
+    currentPick=null;localStorage.removeItem(ACTIVE_PICK_KEY);
+  }
+
+  function startReservationClock(){
+    clearInterval(reservationInterval);updateReservationCountdown();
+    reservationInterval=setInterval(async ()=>{
+      if(!currentPick)return;
+      if(Date.now()>=currentPick.reservedUntil){
+        await expireCurrentReservation();
+        toast('30分経過したので、ボトルは海に戻ったよ');
+        go('choose');
+        return;
+      }
+      updateReservationCountdown();
+    },1000);
+  }
+
+  const tutorialPages=[
+    {icon:'🫙',title:'海に、作品を流そう。',text:'ここは、誰かが描いた絵や言葉が、知らない誰かに届く場所。ボトルに入れて海へ流そう。'},
+    {icon:'🎨',title:'まずは絵や言葉を流してみよう。',text:'「流す」から自由に絵を描いたり言葉を書いてボトルへ。上手に作る必要はないよ。'},
+    {icon:'🖼️',title:'誰かのボトルを拾おう。',text:'「拾う」では絵か文字を選べるよ。絵を拾ったら言葉に、文字を拾ったら絵にしてみよう。'},
+    {icon:'💭',title:'正解なんてない。',text:'見えたもの、感じたこと、想像したことを自由に表現してね。元の作品をそのまま再現しなくても大丈夫。'},
+    {icon:'🔄',title:'次の誰かへつなごう。',text:'あなたの回答が新しいボトルになって、また海へ流れていくよ。拾うボトルは絵でも文字でも自由に選べるよ。'},
+    {icon:'💙',title:'作品と相手を大切に。',text:'「下手」「キモい」など人を傷付ける言葉や、わざと不快な作品に変える行為は禁止。みんなが安心して楽しめる場所にしよう。'}
+  ];
+  function renderTutorial(){
+    const page=tutorialPages[tutorialIndex];
+    $('tutorialStepLabel').textContent='HOW TO PLAY · '+(tutorialIndex+1)+' / '+tutorialPages.length;
+    $('tutorialVisual').textContent=page.icon;$('tutorialTitle').textContent=page.title;$('tutorialText').textContent=page.text;
+    $('tutorialDots').innerHTML=tutorialPages.map((_,i)=>`<span class="tutorial-dot ${i===tutorialIndex?'active':''}"></span>`).join('');
+    $('tutorialBack').style.visibility=tutorialIndex===0?'hidden':'visible';
+    $('tutorialNext').textContent=tutorialIndex===tutorialPages.length-1?'はじめる！':'次へ';
+  }
+  function showTutorial(){tutorialIndex=0;renderTutorial();go('tutorial');}
+  function tutorialNext(){if(tutorialIndex<tutorialPages.length-1){tutorialIndex++;renderTutorial();}else tutorialSkip();}
+  function tutorialBack(){if(tutorialIndex>0){tutorialIndex--;renderTutorial();}}
+  function tutorialSkip(){localStorage.setItem(TUTORIAL_SEEN_KEY,'yes');go('home');}
+  window.showTutorial=showTutorial;window.tutorialNext=tutorialNext;window.tutorialBack=tutorialBack;window.tutorialSkip=tutorialSkip;
+
+  const blockedWords=[
+    '死ね','しね','殺す','くたばれ','消えろ','失せろ','バカ','アホ','クズ','カス','ゴミ','クソ','無能','低能','馬鹿','愚か者',
+    'ブス','不細工','醜い','デブ','ハゲ','チビ','奇形','化け物',
+    '下手','へた','ヘタ','駄作','ゴミ絵','クソ絵','才能ゼロ','センスゼロ','価値なし',
+    '寄生虫','厄介者','嫌われ者','恥さらし','人間失格','生ゴミ',
+    'ちんこ','ちんちん','ちんぽ','まんこ','おっぱい','乳首','陰茎','陰核','性器','ペニス','ヴァギナ','チンコ','マンコ',
+    'セックス','エッチ','性交','オナニー','マスターベーション','フェラ','クンニ','童貞','処女','パイズリ',
+    'うんこ','うんち','くそ','おしっこ','尿','便','糞','大便','小便','ゲロ','嘔吐',
+    '変態','淫乱','露出狂','卑猥','ポルノ','エロ画像','エロ絵','強姦','レイプ'
+  ];
+  function normalizeForFilter(value){return String(value).normalize('NFKC').toLowerCase().replace(/[\s　・._*~!！?？。、,，]/g,'');}
+  function findBlockedWord(value){const normalized=normalizeForFilter(value);return blockedWords.find(word=>normalized.includes(normalizeForFilter(word)))||null;}
+
+  function sendTextReply(){
+    const input=$('textAnswer');const text=input.value.trim();
+    if(!text){toast('言葉を少し書いてみてね');return;}
+    if([...text].length>30){toast('言葉は30文字以内にしてね');return;}
+    if(findBlockedWord(text)){toast('その言葉は使えないよ。別の表現にしてみてね');return;}
+    finishPick('text',text);
+  }
+  function sendImageReply(){
+    const cv=$('replyCanvas');if(!cv)return;
+    const out=document.createElement('canvas');out.width=500;out.height=500;
+    const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,500,500);
+    c.drawImage(cv,0,0,500,500);
+    finishPick('image',out.toDataURL('image/jpeg',.78));
+  }
+  window.sendTextReply=sendTextReply;window.sendImageReply=sendImageReply;
+
+  function leavePick(){if(currentPick){saveReplyDrafts();}go('home');toast('下書きと予約を保存したよ');}
+  function resumePick(){if(!currentPick)return;renderPick();go('pick');startReservationClock();}
+  async function cancelPick(){
+    if(isBusy)return;
+    isBusy=true;
+    try{
+      if(currentPick){
+        const bid=currentPick.id;
+        delete replyDrafts[bid];saveReplyDrafts();
+        await releaseBottleOnServer(bid);
+      }
+      clearInterval(reservationInterval);reservationInterval=null;
+      currentPick=null;localStorage.removeItem(ACTIVE_PICK_KEY);
+      go('choose');toast('予約をキャンセルしたよ');
+    }finally{isBusy=false;}
+  }
+  window.leavePick=leavePick;window.resumePick=resumePick;window.cancelPick=cancelPick;
+
+  function confirmLeave(){saveCreateDraft();go('home');toast('描きかけの絵を保存したよ');}
+  function confirmLeaveText(){
+    try{localStorage.setItem(CREATE_TEXT_DRAFT_KEY,$('firstTextInput').value);}catch(e){}
+    go('home');
+    if($('firstTextInput').value.trim())toast('書きかけの言葉を保存したよ');
+  }
+  window.confirmLeave=confirmLeave;
+  window.confirmLeaveText=confirmLeaveText;
+
+  async function renderHistory(){
+    const el=$('historyList');
+    if(!localState.history.length){
+      el.innerHTML='<div class="empty">まだ拾ったボトルはないよ。<br>「拾う」から最初のボトルを探してみよう！ 🫧</div>';
+      return;
+    }
+    el.innerHTML='<div class="empty">履歴を読み込み中… 🫧</div>';
+    try{
+      const items=await Promise.all(localState.history.map(async h=>{
+        const [src,out]=await Promise.all([getBottleById(h.sourceId),getBottleById(h.outputId)]);
+        return {h,src,out};
+      }));
+      const html=items.map(({h,src,out})=>{
+        if(!src)return '';
+        const deleted=h.deleted||!out||out.hidden;
+        const sourcePreview=src.type==='image'
+          ?(isSafeImage(src.content)?`<img class="list-thumb" src="${src.content}" alt="受け取った絵">`:'<div class="list-thumb" style="display:grid;place-items:center;font-size:32px">🖼️</div>')
+          :`<div class="list-thumb" style="display:grid;place-items:center;font-size:32px">📝</div>`;
+        const outputPreview=deleted?'回答は削除済み':out.type==='image'?'絵を流したよ':'「'+escapeHtml(out.content.slice(0,70))+'」';
+        return `<article class="list-card">${sourcePreview}<div class="list-body"><div class="list-title">${src.type==='image'?'絵を拾った':'文字を拾った'} · ${new Date(h.createdAt).toLocaleString('ja-JP')}</div><div class="list-desc">${src.type==='text'?escapeHtml(src.content):'受け取った絵'}<br><strong>自分の回答：</strong>${outputPreview}</div>${deleted?'':'<div style="margin-top:9px"><button class="tool-btn" onclick="deleteAnswer(\''+h.id+'\')">自分の回答を削除</button></div>'}</div></article>`;
+      }).join('');
+      el.innerHTML=html||'<div class="empty">表示できる履歴がなかったよ。</div>';
+    }catch(e){
+      console.error(e);
+      el.innerHTML='<div class="empty">履歴の読み込みに失敗したよ。もう一回開いてみてね。</div>';
+    }
+  }
+
+  function deleteAnswer(historyId){
+    const h=localState.history.find(x=>x.id===historyId);
+    if(!h||h.deleted)return;
+    openModal('自分の回答を削除する？','自分の回答を履歴と追跡から見えなくするよ。すでにその先へつながったボトルは消えないよ。','削除する',async ()=>{
+      h.deleted=true;
+      saveLocal();
+      try{
+        await fsPatch(h.outputId,{hidden:true});
+        bottleCache.delete(h.outputId);
+      }catch(e){console.warn(e);}
+      renderHistory();
+      toast('自分の回答を削除したよ');
+    });
+  }
+  window.deleteAnswer=deleteAnswer;
+
+  async function renderTracking(){
+    const el=$('trackingList');
+    if(!localState.trackedRoots.length){
+      el.innerHTML='<div class="empty">まだ自分が流したボトルはないよ。<br>最初の絵や言葉を作って、海へ流してみよう！ 🫙</div>';
+      return;
+    }
+    el.innerHTML='<div class="empty">海のボトルを追跡中… 🧭</div>';
+    try{
+      const chains=await Promise.all(localState.trackedRoots.map(async rootId=>{
+        const list=await fsQuery('rootId',rootId,100);
+        list.forEach(d=>bottleCache.set(d.id,d));
+        list.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+        return {rootId,list};
+      }));
+      const valid=chains.filter(c=>c.list.length>0);
+      if(!valid.length){
+        el.innerHTML='<div class="empty">まだ自分が流したボトルはないよ。<br>最初の絵や言葉を作って、海へ流してみよう！ 🫙</div>';
+        return;
+      }
+      el.innerHTML=valid.map(({rootId,list})=>{
+        const root=list[0];
+        const visible=list.filter(b=>!b.hidden);
+        return `<section class="list-card" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div class="list-title">🫧 ボトルのリレー · ${visible.length}個</div><button class="tool-btn" onclick="loseTrack('${rootId}')">見失う</button></div><div class="list-desc">最初に流した日：${new Date(root.createdAt).toLocaleString('ja-JP')}</div><div style="display:grid;gap:9px;margin-top:13px">${visible.map((b,i)=>`<div class="chain-item"><div class="chain-dot">${i+1}</div><div class="chain-content"><strong style="font-size:12px;color:#426c80">${i===0?'最初のボトル':b.type==='image'?'絵のボトル':'文字のボトル'}</strong>${b.type==='image'?(isSafeImage(b.content)?`<img src="${b.content}" alt="リレーの絵">`:'<p>（画像を表示できません）</p>'):`<p>${escapeHtml(b.content)}</p>`}<div class="tiny">${new Date(b.createdAt).toLocaleString('ja-JP')}</div></div></div>`).join('')}</div></section>`;
+      }).join('');
+    }catch(e){
+      console.error(e);
+      el.innerHTML='<div class="empty">追跡の読み込みに失敗したよ。もう一回試してみてね。</div>';
+    }
+  }
+
+  function loseTrack(rootId){
+    openModal('このボトルを見失う？','追跡画面から非表示にするよ。ボトル自体や、ほかの人の履歴を消す操作ではないよ。','見失う',()=>{
+      localState.trackedRoots=localState.trackedRoots.filter(x=>x!==rootId);
+      saveLocal();
+      renderTracking();
+      toast('追跡画面から見えなくしたよ');
+    });
+  }
+  window.loseTrack=loseTrack;
+
+  async function restoreActivePick(){
+    try{
+      const activeId=localStorage.getItem(ACTIVE_PICK_KEY);
+      if(!activeId)return;
+      const found=await getBottleById(activeId);
+      if(found&&found.reservedBy===playerId&&found.reservedUntil>Date.now()&&!found.available){
+        currentPick=found;
+        startReservationClock();
+        renderResumeArea();
+      }else{
+        localStorage.removeItem(ACTIVE_PICK_KEY);
+      }
+    }catch(e){console.warn(e);}
+  }
+
+  initCanvas();
+  renderResumeArea();
+  restoreActivePick();
+  ensureSampleBottles();
+  if(!localStorage.getItem(TUTORIAL_SEEN_KEY))showTutorial();
+  window.addEventListener('beforeunload',saveLocal);
+})();
+</script>
+</body>
+</html>
