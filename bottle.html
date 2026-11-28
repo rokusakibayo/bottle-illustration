@@ -208,7 +208,7 @@
             <div class="tool-card"><div class="tool-title">🎨 色を選ぶ</div><div class="swatches" id="swatches"></div><div style="margin-top:9px;font-size:11px;color:#6d8795">自由な色 <input type="color" id="colorPicker" value="#315f73" aria-label="色を選択"></div></div>
             <div class="tool-card"><div class="tool-title">🖌️ ペンの太さ</div><input type="range" id="sizeRange" min="3" max="65" value="15"><div style="display:flex;justify-content:space-between;font-size:10px;color:#8399a2"><span>細い</span><strong id="sizeValue">15 px</strong><span>太い</span></div></div>
             <div class="tool-card"><div class="tool-title">道具</div><div class="tool-buttons"><button class="tool-btn on" id="penBtn" onclick="setTool('pen')">✏️ ペン</button><button class="tool-btn" id="eraserBtn" onclick="setTool('eraser')">🧽 消しゴム</button></div></div>
-            <div class="tool-card"><div class="tool-title">操作</div><div class="tool-buttons"><button class="tool-btn" onclick="undo()">↶ 戻す</button><button class="tool-btn" id="redoBtn" onclick="redo()">↷ やり直す</button><button class="tool-btn" onclick="clearCanvas()">全消し</button></div></div>
+            <div class="tool-card"><div class="tool-title">操作</div><div class="tool-buttons"><button class="tool-btn" onclick="undo()">↶ 戻す</button><button class="tool-btn" onclick="redo()">↷ やり直す</button><button class="tool-btn" onclick="clearCanvas()">全消し</button></div></div>
           </div>
         </div>
         <div class="actions"><button class="secondary" onclick="confirmLeave()">やめる</button><button class="primary" id="sendFirstBtn" onclick="sendFirstBottle()">🫧 ボトルを流す</button></div>
@@ -253,52 +253,19 @@
       </div>
     </section>
   </main>
-  <div class="footer">BOTTLE ILLUSTRATION · ONLINE EDITION<br>みんなで絵と言葉をつなぐボトルメール</div>
+  <div class="footer">BOTTLE ILLUSTRATION · ONLINE · v4<br>みんなで絵と言葉をつなぐボトルメール</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h3 id="modalTitle">確認</h3><p id="modalText"></p><div class="modal-actions"><button class="secondary" id="modalCancel">やめる</button><button class="primary" id="modalConfirm">OK</button></div></div></div>
 
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   'use strict';
 
-  // ===== Firebase 接続設定 =====
-  const firebaseConfig = {
-    apiKey: "AIzaSyAjTlE6e3wvlVFWWzEw31VTs2h2sGssVIM",
-    authDomain: "bottle-illustration.firebaseapp.com",
-    projectId: "bottle-illustration",
-    storageBucket: "bottle-illustration.firebasestorage.app",
-    messagingSenderId: "531216532079",
-    appId: "1:531216532079:web:faa14ca4e95be876e1039a",
-    measurementId: "G-CG5HEMCRJ6"
-  };
-
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  try {
-    db.settings({ experimentalForceLongPolling: true });
-  } catch (e) {
-    console.warn('Firestore settings:', e);
-  }
-  const bottlesRef = db.collection('bottles');
-
-  function withTimeout(promise, ms = 12000){
-    return Promise.race([
-      promise,
-      new Promise((_, reject)=>setTimeout(()=>reject(new Error('TIMEOUT')), ms))
-    ]);
-  }
-
-  function showNetError(actionLabel, err){
-    const code=(err&&(err.code||err.message))||'unknown';
-    let hint='ネットの電波を確認して、もう一回試してみてね。';
-    if(code==='TIMEOUT') hint='Firebaseの倉庫からの返事が来なかったよ。Wi-Fi/モバイル回線を切り替えるか、広告ブロックをオフにして試してみてね。';
-    else if(code==='permission-denied') hint='Firebaseの「ルール」設定で止められてるみたい！';
-    else if(code==='not-found') hint='Firebaseのデータベースが見つからないみたい！';
-    openModal(actionLabel+'できなかったよ', hint+'\n\n（エラーコード: '+code+'）', 'とじる', null, true);
-  }
+  // ===== Firebase 直接通信設定（REST API：外部SDK不要・スマホ高速対応） =====
+  const PROJECT_ID = "bottle-illustration";
+  const API_KEY = "AIzaSyAjTlE6e3wvlVFWWzEw31VTs2h2sGssVIM";
+  const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
   const $ = (id)=>document.getElementById(id);
   const STORAGE_KEY='bottle_illustration_online_v1';
@@ -323,6 +290,113 @@
   let samplesChecked=false;
   const bottleCache=new Map();
 
+  // ===== Firestore REST 通信ヘルパー =====
+  function toFsVal(v){
+    if(v===null||v===undefined)return {nullValue:null};
+    if(typeof v==='boolean')return {booleanValue:v};
+    if(typeof v==='number')return {integerValue:String(Math.floor(v))};
+    return {stringValue:String(v)};
+  }
+  function toFsFields(obj){
+    const fields={};
+    for(const k of Object.keys(obj))fields[k]=toFsVal(obj[k]);
+    return fields;
+  }
+  function fromFsVal(v){
+    if(!v)return null;
+    if('stringValue' in v)return v.stringValue;
+    if('booleanValue' in v)return v.booleanValue;
+    if('integerValue' in v)return Number(v.integerValue);
+    if('doubleValue' in v)return Number(v.doubleValue);
+    return null;
+  }
+  function fromFsDoc(doc){
+    if(!doc||!doc.fields)return null;
+    const obj={id:doc.name.split('/').pop(),_updateTime:doc.updateTime||null};
+    for(const k of Object.keys(doc.fields))obj[k]=fromFsVal(doc.fields[k]);
+    return obj;
+  }
+
+  async function apiFetch(url, options={}, timeoutMs=8000){
+    const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    const timer=ctrl?setTimeout(()=>ctrl.abort(), timeoutMs):null;
+    try{
+      const res=await fetch(url, {...options, ...(ctrl?{signal:ctrl.signal}:{})});
+      const text=await res.text();
+      let json=null;
+      try{json=text?JSON.parse(text):null;}catch(e){}
+      if(!res.ok){
+        const msg=(json&&json.error&&json.error.message)||(json&&Array.isArray(json)&&json[0]?.error?.message)||('HTTP_'+res.status);
+        const err=new Error(msg);
+        err.status=res.status;
+        err.code=(json&&json.error&&json.error.status)||('HTTP_'+res.status);
+        throw err;
+      }
+      return json;
+    }catch(e){
+      if(e&&e.name==='AbortError')throw new Error('TIMEOUT');
+      throw e;
+    }finally{
+      if(timer)clearTimeout(timer);
+    }
+  }
+
+  async function fsGet(bid){
+    try{
+      const doc=await apiFetch(`${BASE_URL}/bottles/${encodeURIComponent(bid)}?key=${API_KEY}`);
+      return fromFsDoc(doc);
+    }catch(e){
+      if(e.status===404)return null;
+      throw e;
+    }
+  }
+
+  async function fsCreate(bid, obj){
+    const doc=await apiFetch(`${BASE_URL}/bottles?documentId=${encodeURIComponent(bid)}&key=${API_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:toFsFields(obj)})
+    });
+    return fromFsDoc(doc);
+  }
+
+  async function fsPatch(bid, patchObj, expectedUpdateTime=null){
+    const masks=Object.keys(patchObj).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');
+    let url=`${BASE_URL}/bottles/${encodeURIComponent(bid)}?${masks}&key=${API_KEY}`;
+    if(expectedUpdateTime)url+='&currentDocument.updateTime='+encodeURIComponent(expectedUpdateTime);
+    const doc=await apiFetch(url,{
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:toFsFields(patchObj)})
+    });
+    return fromFsDoc(doc);
+  }
+
+  async function fsQuery(fieldPath, value, limitCount=50){
+    const sq={from:[{collectionId:'bottles'}],limit:limitCount};
+    if(fieldPath){
+      sq.where={fieldFilter:{field:{fieldPath},op:'EQUAL',value:toFsVal(value)}};
+    }
+    const rows=await apiFetch(`${BASE_URL}:runQuery?key=${API_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:sq})
+    });
+    if(!Array.isArray(rows))return [];
+    return rows.filter(r=>r&&r.document).map(r=>fromFsDoc(r.document)).filter(Boolean);
+  }
+
+  function showNetError(actionLabel, err){
+    const code=(err&&(err.code||err.message))||'UNKNOWN';
+    let hint='通信がうまくいかなかったよ。もう一回試してみてね。';
+    if(code==='TIMEOUT') hint='8秒待ってもサーバーから返事がなかったよ。電波状況を確認してみてね。';
+    else if(err&&err.status===403) hint='Firebaseの「ルール」で止められてるみたい！';
+    else if(err&&err.status===404) hint='Firebaseのデータベース (default) が見つからないみたい！';
+    openModal(actionLabel+'できなかったよ', hint+'\n\n（詳細: '+code+'）', 'とじる', null, true);
+  }
+
+  function makeId(){return 'b-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+
   function getOrCreatePlayerId(){
     try{
       let pid=localStorage.getItem(PLAYER_ID_KEY);
@@ -344,7 +418,7 @@
         const parsed=JSON.parse(raw);
         if(parsed&&Array.isArray(parsed.history)&&Array.isArray(parsed.trackedRoots))return parsed;
       }
-    }catch(e){console.warn('ローカルデータの読み込みエラー',e);}
+    }catch(e){console.warn(e);}
     return {history:[],trackedRoots:[]};
   }
   localState=loadLocalState();
@@ -363,31 +437,29 @@
   async function ensureSampleBottles(){
     if(samplesChecked)return;
     try{
-      const snap=await withTimeout(bottlesRef.limit(1).get(), 8000);
-      if(snap.empty){
+      const existing=await fsQuery(null,null,1);
+      if(!existing.length){
         const now=Date.now();
         const samples=[
           {id:'sample-image',type:'image',content:makeSeedImage(),parentId:null,rootId:'sample-image',authorId:'sample',createdAt:now-30000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false},
           {id:'sample-text',type:'text',content:'夕方の海辺で、まだ誰も知らない小さな島を見つけた。\n島の灯台には、星の形をした明かりがひとつ。',parentId:null,rootId:'sample-text',authorId:'sample',createdAt:now-20000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false},
           {id:'sample-text-2',type:'text',content:'雨がやんだあと、道に小さな水たまりができていた。\n空がそこに映っていて、もうひとつ空があるみたい。',parentId:null,rootId:'sample-text-2',authorId:'sample',createdAt:now-10000,available:true,reservedUntil:null,reservedBy:null,sample:true,hidden:false}
         ];
-        const batch=db.batch();
-        samples.forEach(s=>batch.set(bottlesRef.doc(s.id),s));
-        await withTimeout(batch.commit(), 8000);
+        for(const s of samples){
+          try{await fsCreate(s.id,s);}catch(e){}
+        }
       }
       samplesChecked=true;
     }catch(e){
-      console.warn('サンプル作成エラー:',e);
+      console.warn('サンプルチェック:',e);
     }
   }
 
   async function getBottleById(bid){
     if(!bid)return null;
     if(bottleCache.has(bid))return bottleCache.get(bid);
-    const doc=await withTimeout(bottlesRef.doc(bid).get(), 8000);
-    if(!doc.exists)return null;
-    const data={id:doc.id,...doc.data()};
-    bottleCache.set(bid,data);
+    const data=await fsGet(bid);
+    if(data)bottleCache.set(bid,data);
     return data;
   }
 
@@ -515,13 +587,13 @@
     if(btn){btn.disabled=true;btn.textContent='流しています… 🫧';}
     try{
       const content=exportDrawing();
-      const ref=bottlesRef.doc();
+      const bid=makeId();
       const bottle={
-        id:ref.id,
+        id:bid,
         type:'image',
         content,
         parentId:null,
-        rootId:ref.id,
+        rootId:bid,
         authorId:playerId,
         createdAt:Date.now(),
         available:true,
@@ -530,9 +602,9 @@
         sample:false,
         hidden:false
       };
-      await withTimeout(ref.set(bottle), 12000);
-      bottleCache.set(ref.id,bottle);
-      localState.trackedRoots.unshift(ref.id);
+      const saved=await fsCreate(bid,bottle);
+      bottleCache.set(bid,saved||bottle);
+      localState.trackedRoots.unshift(bid);
       localStorage.removeItem(CREATE_DRAFT_KEY);
       saveLocal();
       toast('絵のボトルを海へ流したよ！');
@@ -559,13 +631,13 @@
     const origText=btn?btn.textContent:'';
     if(btn){btn.disabled=true;btn.textContent='流しています… 🫧';}
     try{
-      const ref=bottlesRef.doc();
+      const bid=makeId();
       const bottle={
-        id:ref.id,
+        id:bid,
         type:'text',
         content:text,
         parentId:null,
-        rootId:ref.id,
+        rootId:bid,
         authorId:playerId,
         createdAt:Date.now(),
         available:true,
@@ -574,9 +646,9 @@
         sample:false,
         hidden:false
       };
-      await withTimeout(ref.set(bottle), 12000);
-      bottleCache.set(ref.id,bottle);
-      localState.trackedRoots.unshift(ref.id);
+      const saved=await fsCreate(bid,bottle);
+      bottleCache.set(bid,saved||bottle);
+      localState.trackedRoots.unshift(bid);
       localStorage.removeItem(CREATE_TEXT_DRAFT_KEY);
       input.value='';
       saveLocal();
@@ -602,14 +674,11 @@
     toast('海からボトルを探しているよ… 🫧');
     try{
       await ensureSampleBottles();
-      const snap=await withTimeout(bottlesRef.where('type','==',type).limit(50).get(), 12000);
+      const list=await fsQuery('type',type,50);
       const now=Date.now();
-      const candidates=[];
-      snap.forEach(doc=>{
-        const d={id:doc.id,...doc.data()};
-        if(d.hidden)return;
-        const canPick=d.available===true||(d.reservedUntil&&d.reservedUntil<=now);
-        if(canPick)candidates.push(d);
+      const candidates=list.filter(d=>{
+        if(d.hidden)return false;
+        return d.available===true||(d.reservedUntil&&d.reservedUntil<=now);
       });
 
       if(!candidates.length){
@@ -628,19 +697,10 @@
       let picked=null;
       for(const cand of candidates){
         try{
-          const res=await withTimeout(db.runTransaction(async tx=>{
-            const ref=bottlesRef.doc(cand.id);
-            const doc=await tx.get(ref);
-            if(!doc.exists)return null;
-            const d=doc.data();
-            const tNow=Date.now();
-            const ok=d.available===true||(d.reservedUntil&&d.reservedUntil<=tNow);
-            if(!ok)return null;
-            const until=tNow+RESERVATION_MS;
-            tx.update(ref,{available:false,reservedUntil:until,reservedBy:playerId});
-            return {id:doc.id,...d,available:false,reservedUntil:until,reservedBy:playerId};
-          }), 10000);
-          if(res){picked=res;break;}
+          const until=Date.now()+RESERVATION_MS;
+          const updated=await fsPatch(cand.id,{available:false,reservedUntil:until,reservedBy:playerId},cand._updateTime);
+          picked=updated||{...cand,available:false,reservedUntil:until,reservedBy:playerId};
+          break;
         }catch(txErr){
           console.warn('予約リトライ:',txErr);
         }
@@ -744,9 +804,9 @@
     if(btn){btn.disabled=true;btn.textContent='海へ流しています… 🫧';}
     try{
       const source=currentPick;
-      const newRef=bottlesRef.doc();
+      const newId=makeId();
       const newBottle={
-        id:newRef.id,
+        id:newId,
         type:outputType,
         content,
         parentId:source.id,
@@ -759,14 +819,12 @@
         sample:false,
         hidden:false
       };
-      const batch=db.batch();
-      batch.update(bottlesRef.doc(source.id),{available:false,reservedUntil:null});
-      batch.set(newRef,newBottle);
-      await withTimeout(batch.commit(), 12000);
+      const savedNew=await fsCreate(newId,newBottle);
+      try{await fsPatch(source.id,{available:false,reservedUntil:null});}catch(e){}
 
-      bottleCache.set(newRef.id,newBottle);
+      bottleCache.set(newId,savedNew||newBottle);
       bottleCache.set(source.id,{...source,available:false,reservedUntil:null});
-      localState.history.unshift({id:'h-'+Date.now().toString(36),sourceId:source.id,outputId:newRef.id,createdAt:Date.now(),deleted:false});
+      localState.history.unshift({id:'h-'+Date.now().toString(36),sourceId:source.id,outputId:newId,createdAt:Date.now(),deleted:false});
       clearInterval(reservationInterval);reservationInterval=null;
       delete replyDrafts[source.id];saveReplyDrafts();
       currentPick=null;localStorage.removeItem(ACTIVE_PICK_KEY);
@@ -791,7 +849,7 @@
 
   async function releaseBottleOnServer(bid){
     try{
-      await withTimeout(bottlesRef.doc(bid).update({available:true,reservedUntil:null,reservedBy:null}), 8000);
+      await fsPatch(bid,{available:true,reservedUntil:null,reservedBy:null});
     }catch(e){console.warn('予約解除エラー:',e);}
   }
 
@@ -932,7 +990,7 @@
       h.deleted=true;
       saveLocal();
       try{
-        await withTimeout(bottlesRef.doc(h.outputId).update({hidden:true}), 8000);
+        await fsPatch(h.outputId,{hidden:true});
         bottleCache.delete(h.outputId);
       }catch(e){console.warn(e);}
       renderHistory();
@@ -950,9 +1008,8 @@
     el.innerHTML='<div class="empty">海のボトルを追跡中… 🧭</div>';
     try{
       const chains=await Promise.all(localState.trackedRoots.map(async rootId=>{
-        const snap=await withTimeout(bottlesRef.where('rootId','==',rootId).get(), 10000);
-        const list=[];
-        snap.forEach(doc=>{const d={id:doc.id,...doc.data()};bottleCache.set(doc.id,d);list.push(d);});
+        const list=await fsQuery('rootId',rootId,100);
+        list.forEach(d=>bottleCache.set(d.id,d));
         list.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
         return {rootId,list};
       }));
